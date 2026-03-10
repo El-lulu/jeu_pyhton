@@ -10,6 +10,14 @@ def get_db_connection():
     client = MongoClient(uri)
     return client, client["bdd"]
 
+def get_collection(collection):
+    client,db = get_db_connection()
+
+    collection_db = db[collection]
+    return collection_db
+
+# variable qui stock tout les personnages de la bdd
+Personnage_Dispo = get_collection("personnages")
 
 
 def afficher_menu():
@@ -18,7 +26,7 @@ def afficher_menu():
     print("3. Quitter le programme")
 
 
-def isvalid(choix,min_val, max_val): 
+def isvalid_number(choix,min_val, max_val): 
         if not choix.isnumeric():
             return False
         
@@ -40,7 +48,7 @@ def choisir_option(min_val, max_val, message):
         # demander a l'utilisateur d'entrer une option
         choix = input("Entrez un choix :") 
         # Verifier le nombre si il est pas valide
-        if isvalid(choix,min_val, max_val) is False:
+        if isvalid_number(choix,min_val, max_val) is False:
             # afficher erreur 
             print(f"Veuillez entrez un nombre valide entre {min_val} et {max_val}")
 
@@ -48,17 +56,55 @@ def choisir_option(min_val, max_val, message):
         else: 
         # retourner le choix
             return choix
+
+def username(): 
+
+    print("---Choix du Pseudonyme---")
+    while True: 
+        username = input("Entrez un Pseudo :")   
+        if len(username) < 3 or len(username) > 20:
+            print(f"Veuillez utilisez un nom avec plus 3 caractères et moins de 20 caractère")
+        else:
+            print(f"Votre nom d'utilisateur est : {username}")
+            return username
+
+def personnage_Disponible():
+    print(
+        f"--------------Nombre de héros dipsonible: {Personnage_Dispo.count_documents({})}--------------"
+    ) 
+    for personnage in Personnage_Dispo.find(
+        {}, {"_id": 0, "id": 0}
+    ): 
+        print(personnage)
+
+def create_equipe():
+
+    min_val = 1
+    max_val = Personnage_Dispo.count_documents({})
+
+    while True :
+    # demander a l'utilisateur de choisir un personnage 
+        choix_perso = input("Choissisez 3 personnages pour votre équipe :")
+    # verifier si le choix est valide
+        if isvalid_number(choix_perso,min_val, max_val ) is False:
+            print(f"Veuillez entrez un nombre valide entre {min_val} et {max_val}")
+
+
         
-def username():
-    
+    # stocker les personnages dans une équipe
+
+
+
+
+
 def start_jeu(): 
     print("Lancement du jeu")
 # demander un nom d'utilisateur valide
     username()
 # lister les personnages disponible
-    liste_personnage()
+    personnage_Disponible()
 # Creer une équipe avec 3 personnages
-    create_equpie()
+    create_equipe()
 # lancer le combat
     start_combat()
 
