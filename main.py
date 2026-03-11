@@ -1,6 +1,7 @@
 import os
 from pymongo import MongoClient
 from dotenv import load_dotenv
+import random
 
 
 def get_db_connection():
@@ -18,6 +19,9 @@ def get_collection(collection):
 
 # variable qui stock tout les personnages de la bdd
 Personnage_Dispo = get_collection("personnages")
+
+Boss = get_collection("bosses")
+
 
 
 def afficher_menu():
@@ -57,7 +61,7 @@ def choisir_option(min_val, max_val, message):
         # retourner le choix
             return choix
 
-def username(): 
+def ask_username(): 
 
     print("---Choix du Pseudonyme---")
     while True: 
@@ -68,45 +72,121 @@ def username():
             print(f"Votre nom d'utilisateur est : {username}")
             return username
 
-def personnage_Disponible():
+
+def recuperer_liste_personnage():
+    liste_personnage = list(Personnage_Dispo.find({}, {"_id": 0, "id": 0}))
+    
+    return liste_personnage
+
+def recuperer_liste_boss():
+    liste_boss = list(Boss.find({}, {"_id": 0, "id": 0}))
+    
+    return liste_boss
+
+
+def afficher_personnage_Disponible(liste_personnages): 
+
     print(
-        f"--------------Nombre de héros dipsonible: {Personnage_Dispo.count_documents({})}--------------"
+        f"--------------Nombre de héros dipsonible: {len(liste_personnages)}--------------"
     ) 
-    for personnage in Personnage_Dispo.find(
-        {}, {"_id": 0, "id": 0}
-    ): 
-        print(personnage)
+    personnage = liste_personnages
+    for i, perso in enumerate(personnage, 1):
+        print(i, perso)
 
-def create_equipe():
 
+def recuperer_choix_perso_valid(liste_perso):
     min_val = 1
-    max_val = Personnage_Dispo.count_documents({})
+    max_val = len(liste_perso)
 
     while True :
     # demander a l'utilisateur de choisir un personnage 
         choix_perso = input("Choissisez 3 personnages pour votre équipe :")
     # verifier si le choix est valide
-        if isvalid_number(choix_perso,min_val, max_val ) is False:
-            print(f"Veuillez entrez un nombre valide entre {min_val} et {max_val}")
-
-
-        
+        if isvalid_number(choix_perso,min_val, max_val ):
+            return choix_perso    
     # stocker les personnages dans une équipe
+    
+        print(f"Veuillez entrez un nombre valide entre {min_val} et {max_val}")    
+
+    
+        
+def create_equipe(liste_personnages):
+
+    equipe = []
+
+    # Tant que equipe pas complete
+    while len(equipe) < 3 :
+        # afficher des personnages
+        afficher_personnage_Disponible(liste_personnages)
+        # recuperer un choix valide
+        choix = int(recuperer_choix_perso_valid(liste_personnages))
+        # le supprimer de la liste des personnage
+        personnage_choisis = liste_personnages.pop(choix - 1)
+        # ajouter le personnage dans l'équipe actuelle
+        equipe.append(personnage_choisis)
+
+    # afficher équipe 
+    print("-----------Votre Equipe et leurs stats-----------")
+    for i, equipe in enumerate(equipe, 1):
+        print(i, equipe)
+                
+    return equipe
 
 
+
+def choix_aleatoire_du_boss(liste_boss):
+    return(random.choice(liste_boss))
+
+def combat():
+    # on verifie si il sont en vie (equipe + boss)
+        # le faire pour chaque hero de la liste
+            #
+
+
+    
+def start_combat(equipe_joueur):
+    vague = 1
+    # choissir aleatoire un boss a combatre
+    liste_boss = recuperer_liste_boss()
+    boss = choix_aleatoire_du_boss(liste_boss) 
+    hp_boss = boss["PV"]
+    nom_boss = boss["name"]
+    atk_boss = boss["ATK"]
+    print("Un boss apparait...")
+    print(nom_boss)
+
+    # Tant que l'équipe est en vie et le boss en vie
+    #     attaquer le boss 
+    attack_equipe()
+    #     le boss nous attaque 
+    attack_boss()
+   
+    #      verfier si pv equipe = 0
+    check_PV(equipe_joueur)
+        # si il est = 0 fin du combat
+    finducombat()
+    
+    #verfier si pv boss = 0
+    check_PV(boss)
+        # si c'est le boss 
+        # recommencer la boucle
+        # +1 à vague
+    
+
+    
 
 
 
 def start_jeu(): 
     print("Lancement du jeu")
 # demander un nom d'utilisateur valide
-    username()
-# lister les personnages disponible
-    personnage_Disponible()
+    ask_username()
+# recuperer lister les personnages disponible
+    liste_personnage = recuperer_liste_personnage()
 # Creer une équipe avec 3 personnages
-    create_equipe()
+    equipe = create_equipe(liste_personnage)
 # lancer le combat
-    start_combat()
+    start_combat(equipe)
 
 
 
