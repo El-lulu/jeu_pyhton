@@ -134,44 +134,56 @@ def create_equipe(liste_personnages):
 
 
 
-def choix_aleatoire_du_boss(liste_boss):
-    return(random.choice(liste_boss))
-
-def combat():
-    # on verifie si il sont en vie (equipe + boss)
-        # le faire pour chaque hero de la liste
-            #
+def choix_aleatoire(liste):
+    return(random.choice(liste))
 
 
-    
+
+def attack_equipe(equipe, boss):
+    # pour chaque personnage dans la liste 
+    for personnage in equipe: 
+        # on enleve le nombre hp en fonction de leurs attack
+        boss["PV"] =  boss["PV"] =- personnage["ATK"] 
+        print(f"{personnage['name']} attaque {boss['name']} il lui inflige {personnage['ATK']} de dégats")
+
+def attack_boss(equipe, boss):
+    # on choisis un perso aleatoire 
+    cible = choix_aleatoire(equipe) 
+        # on enleve le nombre hp en fonction de l'attack du boss
+    cible["PV"] =  cible["PV"] =- boss 
+    print(f"{boss["name"]} attaque {equipe["name"]} il lui inflige {boss["ATK"]} de dégats")
+
+
+def checkpv_boss(new_hp_boss):
+    if new_hp_boss <= 0:
+        print("Le boss est mort !")
+    return True
+
+
 def start_combat(equipe_joueur):
     vague = 1
     # choissir aleatoire un boss a combatre
     liste_boss = recuperer_liste_boss()
-    boss = choix_aleatoire_du_boss(liste_boss) 
+    boss = choix_aleatoire(liste_boss) 
     hp_boss = boss["PV"]
     nom_boss = boss["name"]
-    atk_boss = boss["ATK"]
-    print("Un boss apparait...")
-    print(nom_boss)
+    print(f"{nom_boss} apparait...")
 
     # Tant que l'équipe est en vie et le boss en vie
-    #     attaquer le boss 
-    attack_equipe()
-    #     le boss nous attaque 
-    attack_boss()
-   
-    #      verfier si pv equipe = 0
-    check_PV(equipe_joueur)
-        # si il est = 0 fin du combat
-    finducombat()
+    while hp_boss > 0 and check_HP_equipe(equipe):
+        #     attaquer le boss 
+        attack_equipe(equipe_joueur, boss)
+            # verfier si le boss est en vie
+        checkpv_boss(boss["PV"])
+                # si il est mort fin de la vague
+            # le boss nous attaque 
+        attack_boss(equipe_joueur, boss)
+            #      verfier si pv equipe = 0
+        check_PV(equipe_joueur)
+            # si il est = 0 fin du combat
+        finducombat()
     
-    #verfier si pv boss = 0
-    check_PV(boss)
-        # si c'est le boss 
-        # recommencer la boucle
-        # +1 à vague
-    
+
 
     
 
